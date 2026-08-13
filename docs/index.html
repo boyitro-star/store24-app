@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0f1420">
+  <title>24 Store — บริหารร้านสะดวกซื้อ</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <button class="settings-button" id="settings-button" aria-label="ตั้งค่า">⚙️</button>
+    <div class="gem-badge"><span>💎</span><span id="gem-badge-count">0</span></div>
+    <div class="brand">24 Store</div>
+    <div class="money" id="money">฿0</div>
+    <div class="rates">
+      <span class="rate" id="rate-income">฿0 / วินาที</span>
+      <span class="rate-sep">·</span>
+      <span class="rate" id="rate-detail">ยังไม่มีของในร้าน</span>
+    </div>
+    <div class="bonus" id="bonus-bar"></div>
+    <div class="buff" id="buff-bar"></div>
+    <div class="adboost" id="adboost-bar"></div>
+    <div class="autoclick" id="autoclick-bar"></div>
+  </header>
+
+  <main class="stage">
+    <div class="scene" id="scene"></div>
+  </main>
+
+  <div class="checkout">
+    <div class="queue-meter" id="queue-meter">
+      <div class="queue-fill" id="queue-fill"></div>
+      <span class="queue-label" id="queue-label">ยังไม่มีลูกค้ารอคิว</span>
+    </div>
+    <button class="checkout-button" id="checkout-button">
+      <span class="checkout-icon">🧑‍💼</span>
+      <span class="checkout-text">
+        <strong>ช่วยคิดเงิน</strong>
+        <small id="checkout-value">+฿0</small>
+      </span>
+    </button>
+  </div>
+
+  <div class="boosts" id="boosts" hidden>
+    <button class="boost" id="boost-income">
+      <span class="boost-icon">🎬</span>
+      <span class="boost-text">
+        <strong>เร่งยอดขาย ×3</strong>
+        <small id="boost-income-sub">ดูโฆษณา · +1 ชม.</small>
+      </span>
+    </button>
+    <button class="boost" id="boost-auto">
+      <span class="boost-icon">🎬</span>
+      <span class="boost-text">
+        <strong>แคชเชียร์ AI</strong>
+        <small id="boost-auto-sub">ดูโฆษณา · กดให้ 10 นาที</small>
+      </span>
+    </button>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="quests">
+      เควส
+      <span class="badge" id="quest-badge"></span>
+    </button>
+    <button class="tab" data-tab="expand">
+      ขยายร้าน
+      <span class="badge" id="expand-badge"></span>
+    </button>
+    <button class="tab" data-tab="awards">ความสำเร็จ</button>
+    <button class="tab tab-shop" data-tab="shop">
+      💎
+      <span class="badge" id="shop-badge"></span>
+    </button>
+  </nav>
+
+  <section class="panel active" id="panel-quests">
+    <div id="quest-current"></div>
+    <h3 class="section-title">เควสที่ทำแล้ว</h3>
+    <div class="list" id="quest-done"></div>
+  </section>
+
+  <section class="panel" id="panel-expand">
+    <div class="expand-box">
+      <div class="expand-icon">🏗️</div>
+      <div class="expand-size" id="expand-size">5 × 4 ช่อง</div>
+      <div class="expand-usage" id="expand-usage">ใช้ไป 0 จาก 20 ช่อง</div>
+      <p class="expand-desc">
+        พื้นที่คือเพดานรายได้ของร้าน<br>
+        ขยายแล้ววางของได้มากขึ้น แต่ยิ่งขยายยิ่งแพง
+      </p>
+      <button class="expand-button" id="expand-button">ขยายพื้นที่</button>
+      <div class="expand-hint" id="expand-hint"></div>
+    </div>
+
+    <h3 class="section-title">ของที่วางได้</h3>
+    <div class="list" id="catalog-list"></div>
+  </section>
+
+  <section class="panel" id="panel-awards">
+    <h3 class="section-title">ความสำเร็จ <span id="achievement-count"></span></h3>
+    <div class="achievement-grid" id="achievement-list"></div>
+  </section>
+
+  <section class="panel" id="panel-shop">
+    <div class="gem-header">
+      <div class="gem-count"><span class="gem-icon">💎</span><span id="gem-count">0</span></div>
+      <button class="gem-ad" id="gem-ad" hidden>🎬 ดูโฆษณา รับ 💎1</button>
+    </div>
+    <p class="gem-hint">ได้เพชรจากการทำเควสและปลดล็อกความสำเร็จ</p>
+
+    <h3 class="section-title">ซื้อครั้งเดียว ใช้ได้ตลอด</h3>
+    <div class="list" id="shop-permanent"></div>
+
+    <h3 class="section-title">ใช้แล้วหมด</h3>
+    <div class="list" id="shop-consumable"></div>
+
+    <h3 class="section-title">ธีมสี</h3>
+    <div class="theme-grid" id="theme-list"></div>
+  </section>
+
+  <div class="toasts" id="toasts"></div>
+
+  <!-- แผงคำสั่งที่เลื่อนขึ้นมาเมื่อแตะช่องบนกริด -->
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <h2 id="sheet-title">เลือกของที่จะวาง</h2>
+      <button class="sheet-close" id="sheet-close" aria-label="ปิด">✕</button>
+    </div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </div>
+
+  <div class="modal" id="offline-modal">
+    <div class="modal-box">
+      <div class="modal-icon">🌙</div>
+      <h2>ยินดีต้อนรับกลับมา!</h2>
+      <p id="offline-text"></p>
+      <button class="modal-button ad" id="offline-double" hidden>🎬 ดูโฆษณา รับ 2 เท่า</button>
+      <button class="modal-button" id="offline-close">รับเงิน</button>
+    </div>
+  </div>
+
+  <div class="modal" id="settings-modal">
+    <div class="modal-box">
+      <div class="modal-icon">⚙️</div>
+      <h2>ตั้งค่า</h2>
+
+      <label class="setting-row">
+        <span>🔊 เสียง</span>
+        <input type="checkbox" id="setting-sound" checked>
+      </label>
+      <label class="setting-row">
+        <span>📳 สั่นตอนกด</span>
+        <input type="checkbox" id="setting-haptics" checked>
+      </label>
+
+      <div class="setting-stats" id="setting-stats"></div>
+
+      <button class="modal-button" id="settings-close">ปิด</button>
+      <button class="modal-button danger" id="reset-button">เริ่มเกมใหม่ทั้งหมด</button>
+    </div>
+  </div>
+
+  <div class="modal" id="reset-modal">
+    <div class="modal-box">
+      <div class="modal-icon">⚠️</div>
+      <h2>เริ่มใหม่ทั้งหมด?</h2>
+      <p>ความคืบหน้าทั้งหมดจะหายถาวร รวมถึงของในร้าน เพชร และความสำเร็จ<br>กู้คืนไม่ได้</p>
+      <button class="modal-button danger" id="reset-confirm">ลบทุกอย่าง เริ่มใหม่</button>
+      <button class="modal-button ghost" id="reset-cancel">ยกเลิก</button>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/feedback.js"></script>
+  <script src="js/ads.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
